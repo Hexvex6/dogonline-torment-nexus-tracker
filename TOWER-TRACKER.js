@@ -198,7 +198,6 @@
             --right: 0px;
             top: var(--top);
             right: var(--right);
-            display: none;
             margin-top: 7px;
             margin-right: 16px;
             position:fixed;
@@ -1008,7 +1007,6 @@
           position:fixed;
           z-index: 997;
           user-select: none;
-          display: none;
           width: 190px;
         }
     `;
@@ -2128,7 +2126,7 @@
                 return; 
             }
 
-            // the following code only runs on the tower page
+            // following code only runs on the tower page
 
             const options = document.getElementById('tower-options');
             if (options !== null) options.style.display = 'flex';
@@ -2925,7 +2923,7 @@
     }
 
     const mob_queue_info_hide = () => {
-        for (const id of ['tower-stats', 'tower-options']) {
+        for (const id of ['tower-stats', 'tower-options', 'collapse-everything', 'tower-options-expand']) {
             const element = document.getElementById(id);
             if (element !== null) element.style.display = 'none';
         }
