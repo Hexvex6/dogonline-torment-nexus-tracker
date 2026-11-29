@@ -1019,11 +1019,6 @@
           width: 110px;
           height: 110px;
           z-index: 997;
-
-          @media (max-width: 560px) {
-            width: 77px !important;
-            height: 77px !important;
-          }
         }
     `;
 
@@ -2163,9 +2158,13 @@
         const passthru = passthroughButtons.get(basebutton);
         const rect = basebutton.getBoundingClientRect();
             const left = `${rect.left}px`,
-                top = `${rect.top}px`;
+                top = `${rect.top}px`,
+                height = `${rect.height}px`,
+                width = `${rect.width}px`;
             if (passthru.style.left !== left) passthru.style.left = left;
             if (passthru.style.top !== top) passthru.style.top = top;
+            if (passthru.style.height !== height) passthru.style.height = height;
+            if (passthru.style.width !== width) passthru.style.width = width;
 
       }
     }
