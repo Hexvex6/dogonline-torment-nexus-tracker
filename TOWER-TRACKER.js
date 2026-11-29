@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Torment Nexus Tracker
 // @namespace    http://tampermonkey.net/
-// @version      5.0.7
+// @version      5.0.8
 // @description  Torment Nexus Tracker
-// @author       Rei Wolf (aka Estradiol aka Savestate)
+// @author       Rei Wolf (aka Estradiol aka Savestate) + Hexvex6 (Hexy)
 // @match        https://*.dogonline.net/*
 // @icon         https://dogonline.net/img/items/weapons/Weapon_Plasma_Ranged.png
 // @grant        none
@@ -515,9 +515,9 @@
             height: calc(280px - 8px - 24px);
             gap: 0px;
 
-            --scrollbar-handle-r: calc((255 + 249)/2);
-            --scrollbar-handle-g: calc((229 + 165)/2);
-            --scrollbar-handle-b: calc((0 + 0)/2);
+            --scrollbar-handle-r: 252;
+            --scrollbar-handle-g: 197;
+            --scrollbar-handle-b: 0;
 
             --scrollbar-base-r: 255;
             --scrollbar-base-g: 0;
@@ -710,9 +710,9 @@
             --width: round(down, var(--cut-sides), 1px);
             --left: round(up, calc((var(--base-width) - var(--width)) / 2), 1px);
 
-            --scrollbar-handle-r: calc((255 + 249)/2);
-            --scrollbar-handle-g: calc((229 + 165)/2);
-            --scrollbar-handle-b: calc((0 + 0)/2);
+            --scrollbar-handle-r: 252;
+            --scrollbar-handle-g: 197;
+            --scrollbar-handle-b: 0;
             --scrollbar-base-r: 255;
             --scrollbar-base-g: 0;
             --scrollbar-base-b: 88;
@@ -1008,6 +1008,22 @@
           z-index: 997;
           user-select: none;
           width: 190px;
+        }
+        .tower-key-passthrough {
+          position: fixed;
+          --left: 0px;
+          --top: 0px;
+          top: var(--top);
+          left: var(--left);
+          display: flex;
+          width: 110px;
+          height: 110px;
+          z-index: 997;
+
+          @media (max-width: 560px) {
+            width: 77px !important;
+            height: 77px !important;
+          }
         }
     `;
 
@@ -2088,6 +2104,139 @@
         ];
     };
 
+    let passthroughButtons = new Map();
+    
+    function rendered(element, ignore_opacity = false) {
+        if (
+            !(element instanceof Element) ||
+            !element.isConnected ||
+            !element.getClientRects().length
+        )
+            return false;
+        if (element.closest("[hidden], dialog:not([open])")) return false;
+        const style = getComputedStyle(element);
+        if (style.visibility === "hidden" || style.visibility === "collapse")
+            return false;
+        for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+            const ancestor_style = getComputedStyle(ancestor);
+            if (
+                ancestor_style.display === "none" ||
+                ancestor_style.contentVisibility === "hidden" ||
+                (!ignore_opacity && Number(ancestor_style.opacity) === 0)
+            )
+                return false;
+        }
+        return true;
+    }
+    function visible(element) {
+        return (
+            rendered(element) && !element.closest('[inert], [aria-hidden="true"]')
+        );
+    }
+    function tower() {
+            const markers = [
+                "tower_towerGameplay",
+                "tower_towerOptions",
+                "tower_enterTowerBtns",
+                "tower_towerError",
+            ];
+            const marker = [
+                ...document.querySelectorAll(markers.map(selector).join(",")),
+            ].find((element) => rendered(element));
+            return (
+                marker?.closest('main, [class*="Layout_main__"]') ??
+                marker?.parentElement ??
+                null
+            );
+    }
+    const has_class = (element, name) =>
+      [...element.classList].some(
+          (token) => token === name || token.startsWith(name + "__"),
+      );
+    const query = (context, name) => context.querySelector(selector(name));
+    const selector = (name) => `[class*="${name}__"]`;
+
+
+    const position_passthrough_buttons = (slots) => {
+      for (let index = 0; index < 4; index++) {
+        const basebutton = slots[index];
+        const passthru = passthroughButtons.get(basebutton);
+        const rect = basebutton.getBoundingClientRect();
+            const left = `${rect.left}px`,
+                top = `${rect.top}px`;
+            if (passthru.style.left !== left) passthru.style.left = left;
+            if (passthru.style.top !== top) passthru.style.top = top;
+
+      }
+    }
+  
+    const update_passthrough_buttons = () => {
+      const scope = tower();
+      if(scope !== null){
+        const weapons = query(scope, "tower_tuiCombatItems");
+        if(weapons !== null){
+          const slots = [...weapons.children].filter((element) =>
+          has_class(element, "tower_combatCell"),
+          );
+          if(passthroughButtons.size < 4){
+            place_passthrough_buttons(slots);
+          }
+          if(visible(weapons)){
+            position_passthrough_buttons(slots);
+          }
+          else{
+            hide_passthrough_buttons(slots);
+          }
+        }
+        else{
+          delete_passthrough_buttons();
+        }
+        
+        
+      }
+    }
+
+    const place_passthrough_buttons = (slots) => {
+      for (let index = 0; index < 4; index++) {
+          const slot = slots[index];
+          const passthrough = document.createElement("div");
+          passthrough.className = "tower-key-passthrough";
+          document.body.appendChild(passthrough);
+          passthrough.onclick = () => {
+            const user_options = window[CACHE_KEY]?.user_options;
+            if(has_class(slot.parentElement, "tower_disabled") && user_options.disabledweaponsadvancestext === true){
+              slot.parentElement.click();
+            }
+            else if (!has_class(slot.parentElement, "tower_disabled")){
+              slot.click();
+            }
+          };
+          passthrough.style.top = "1000px";
+          passthroughButtons.set(slot, passthrough);
+      }
+    }
+
+    const hide_passthrough_buttons = (slots) => {
+      if(passthroughButtons.size > 3){
+        for (let index = 0; index < 4; index++) {
+          let passthroughbutton = passthroughButtons.get(slots[index]);
+          passthroughbutton.style.top = "1000px";
+        }
+      }
+      
+    }
+
+    const delete_passthrough_buttons = () => {
+      const iterate = document.getElementsByClassName("tower-key-passthrough");
+      for (let i = 0; i < iterate.length; i++)
+      {
+        if(iterate[i] !== null && iterate[i] !== undefined){
+          iterate[i].remove();
+        }
+      }
+      passthroughButtons.clear();
+    }
+
     // hopefully this element-aware approach will reduce a lot of the re-processing of the CSS updates
     // that was causing a lot of lag. maybe or maybe not, we will see.
     const update_mob_queue_css_variables = (reason = 'manual', entries = []) => {
@@ -2102,20 +2251,14 @@
             const previous = mob_queue_css_updates.previous;
             if (previous !== null && inputs.length === previous.length && inputs.every((value, index) => value === previous[index])) return;
         }
-
         // prevent buttons from being covered by session stats
         const buttons = document.querySelector('[class^="tower_tuiButtonsSection2__"], [class*=" tower_tuiButtonsSection2__"]');
         if (buttons !== null) {
             buttons.style.zIndex = '996';
         }
-        // having the player icon cover the list on smaller devices sucks. There's probably a better way to make this work?
-        /*
-        const combatItems = document.querySelector('[class^="tower_playerRow__"], [class*=" tower_playerRow__"]');
-        if (combatItems !== null){
-            combatItems.style.zIndex = '997';
-        }*/
 
         try {
+            update_passthrough_buttons();
             if (get_dogonline_style('tower_towerOptions__') !== null) {
                 reorder_tower_options_start_to_top();
             }
@@ -2146,7 +2289,6 @@
 
             update_current_mob_grayscale_animation();
             update_upcoming_mobs();
-            managefilter();
 
             const main = document.querySelector('main[class^="Layout_main"], main[class*=" Layout_main"]');
             if (main === null) return;
@@ -2229,7 +2371,7 @@
             soundalert: false,
             nofilter: false,
             hidewhenbig: true,
-            disabledweaponsadvancestext: false
+            disabledweaponsadvancestext: true
         };
         for (const [key, value] of Object.entries(defaults)) {
             if (typeof options[key] !== 'boolean') options[key] = value;
@@ -2407,7 +2549,7 @@
                 set_value(key, value);
                 mob_queue_info_update();
             }),
-            option('Hide queue when >= 100 enemies', 'hidewhenbig', TOWER_OPTION_TYPES.CHECKBOX, (key, value) => {
+            option('Only show first 50 enemies', 'hidewhenbig', TOWER_OPTION_TYPES.CHECKBOX, (key, value) => {
                 set_value(key, value);
                 mob_queue_info_update();
             }),
@@ -2543,10 +2685,10 @@
                     keys.splice(index, 1);
                 } else {
                     const duplicate = Object.keys(TOWER_KEYBOARD_BINDINGS).find(other => other !== role && current[other].includes(key));
-                    if (duplicate) {
+                    /*if (duplicate) {
                         status.innerHTML = `<span>Status:&nbsp;</span>${keyboard_key_label(key)} is already assigned to ${TOWER_KEYBOARD_BINDINGS[duplicate].label.toLowerCase()}.`;
                         return;
-                    }
+                    }*/
                     if (keys.length >= 3) {
                         status.innerHTML = '<span>Status:&nbsp;</span>Up to 3 keys can be assigned to an action.';
                         return;
@@ -2720,7 +2862,10 @@
         stats.appendChild(looted);
 
         document.body.appendChild(stats);
+        managefilter();
     };
+
+    
 
     let mob_queue_style_ready = false;
 
@@ -2778,7 +2923,7 @@
 
         if(!too_big && enemies.length > 0){
           
-          let total = (enemies.length < 100) ? enemies.length : 100;
+          let total = (enemies.length < 50) ? enemies.length : 50;
           if(!(CACHE.get('user_options')?.['hidewhenbig'] ?? true))
             total = enemies.length;
 
@@ -2927,6 +3072,7 @@
             const element = document.getElementById(id);
             if (element !== null) element.style.display = 'none';
         }
+        delete_passthrough_buttons();
     }
 
     const mob_queue_info_hide_queue_only = () => {
@@ -3530,7 +3676,6 @@
                             position: fixed;
                             width: 0;
                             height: 0;
-                            pointer-events: none;
                             z-index: 996;
                             color: #eee;
                     }

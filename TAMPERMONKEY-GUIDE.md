@@ -19,7 +19,7 @@ Firefox does not need further configuration, as for Safari however I do not know
 
 ## Script Installation
 
-1. Open [Nexus Tracker](https://github.com/Savestate2A03/dogonline-torment-nexus-tracker/blob/main/TOWER-TRACKER.js) on GitHub
+1. Open [Nexus Tracker](https://raw.githubusercontent.com/Hexvex6/dogonline-torment-nexus-tracker/refs/heads/master/TOWER-TRACKER.js) on GitHub
 2. Download the raw file
     <br><img width="298" height="82" alt="image" src="https://github.com/user-attachments/assets/29e475f4-7bed-47a6-9349-9a0551f0f358" />
 3. Open the Tampermonkey dashboard<br><img width="266" height="420" alt="image" src="https://github.com/user-attachments/assets/5b7f89b3-03ed-4907-877b-5e85a5306a65" />

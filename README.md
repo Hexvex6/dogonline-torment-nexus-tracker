@@ -6,18 +6,23 @@ Track your queue and loot for dogonline.net when torment nexus-ing.
 - [Using](#using)
   - [Via Tapermonkey](#via-tapermonkey)
   - [Via Console (F12)](#via-console-f12)
+  - [Via IOS](#via-ios)
 - [Cute Splash Image](#cute-splash-image)
 - [Latest Updates](#latest-updates)
 - [Current Possible Bugs](#current-possible-bugs)
 - [To-Do](#to-do)
 - [Demonstration Video](#demonstration-video)
 
-If you find this tool useful, and you have a dog pop / pawpsicle to spare... `H2N7E5A3` 🥺
+Huge thanks to Estradiol / Rei for the original plugin!
 
 ## Using
 ### Via Tapermonkey
 
 Read the [Tampermonkey guide](TAMPERMONKEY-GUIDE.md).
+
+### Via IOS
+
+Read the [IOS Guide](IOS-GUIDE.md).
 
 ### Via Console (F12)
 Copy the code in [TOWER-TRACKER.js](TOWER-TRACKER.js) using the button provided by GitHub:
@@ -33,6 +38,14 @@ Open [The Lonely Tower](https://dogonline.net/tower) on dogonline.net, press F12
 <details><summary>Expand to view</summary><img width="1016" height="1216" alt="image" src="https://github.com/user-attachments/assets/86651dc3-5ea2-4176-bc21-3b333c3d5772" /></details>
 
 ## Latest Updates
+
+**NEW 11/29/2026**<BR />
+- Reduced default max entries to 50
+- Removed some uses of calc() in the style
+- Removed limit against duplicate keybinds (it will probably cause issues if multiple buttons with the same bind are on the screen at the same time)
+- Loot section will now let you click the combat buttons even if text is in front of it
+
+----
 
 **NEW 11/21/2026**<BR />
 - Added "Clear Session Loot" button in options and added confrimation for clicking it. (from bethan's [PR #5](https://github.com/Savestate2A03/dogonline-torment-nexus-tracker/pull/5) on upstream, thanks bethan/ mazel!)
