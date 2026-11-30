@@ -1831,7 +1831,7 @@
             const options = CACHE.get("user_options");
             // check if next in line is a clone.
             if(options.soundalert && queue.length > 5 && queue[1].clone){
-                new Audio("https://dogonline.net/audio/woof.mp3").play();
+                new Audio("https://dogonline.net/audio/sfx/dog/woof.mp3").play();
             }
 
             // update enemy loot stats
