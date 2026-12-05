@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torment Nexus Tracker
 // @namespace    http://tampermonkey.net/
-// @version      5.0.8
+// @version      5.0.9
 // @description  Torment Nexus Tracker
 // @author       Rei Wolf (aka Estradiol aka Savestate) + Hexvex6 (Hexy)
 // @match        https://*.dogonline.net/*
@@ -188,6 +188,8 @@
             text-align: right;
             user-select: none;
 
+            cursor: var(--cursor-hover);
+
             --options-text: var(--text);
             color: var(--options-text);
             transition: color 0.5s ease;
@@ -204,7 +206,6 @@
             z-index: 998;
 
             span {
-                cursor: pointer;
                 position: relative;
                 top: 0px;
                 left: 0px;
@@ -240,6 +241,7 @@
             padding-bottom: 2px;
         }
         .tower-option-button {
+            cursor: var(--cursor-hover);
             text-align: center;
             width: fit-content;
             margin-left: auto;
@@ -304,6 +306,7 @@
         }
         .tower-option-list-item-input {
             &[type="checkbox"] {
+                cursor: var(--cursor-hover);
                 appearance: none;
                 -webkit-appearance: none;
                 margin: 0;
@@ -351,7 +354,9 @@
                 }
             }
         }
-        .tower-option-list-item-label { }
+        .tower-option-list-item-label { 
+          cursor: var(--cursor-hover);
+        }
         #tower-options-restart:hover,
         #tower-options-restart.confirming,
         #tower-options-clear:hover,
@@ -421,6 +426,9 @@
             margin-left: 12px;
             margin-right: 6px;
         }
+        .tower-keyboard-binding {
+          cursor: var(--cursor-hover);
+        }
         #tower-keyboard-bindings input {
             width: 112px;
             min-width: 112px;
@@ -432,7 +440,7 @@
             font-family: inherit;
             font-size: 16px;
             text-align: center;
-            cursor: pointer;
+            cursor: var(--cursor-hover);
         }
         #tower-keyboard-bindings input:focus {
             outline: 1px solid var(--options-text, currentColor);
@@ -994,6 +1002,7 @@
             filter: grayscale(100%);
         }
         #collapse-everything {
+          cursor: var(--cursor-hover);
           font-family: NDS BIOS,sans-serif;
           color: --text;
           font-size: 24px;
@@ -1010,6 +1019,7 @@
           width: 190px;
         }
         .tower-key-passthrough {
+          cursor: var(--cursor-hover);
           position: fixed;
           --left: 0px;
           --top: 0px;
@@ -2165,6 +2175,7 @@
             if (passthru.style.top !== top) passthru.style.top = top;
             if (passthru.style.height !== height) passthru.style.height = height;
             if (passthru.style.width !== width) passthru.style.width = width;
+            passthru.style.visibility = "visible";
 
       }
     }
@@ -2210,7 +2221,7 @@
               slot.click();
             }
           };
-          passthrough.style.top = "1000px";
+          passthrough.style.visibility = "hidden";
           passthroughButtons.set(slot, passthrough);
       }
     }
@@ -2219,7 +2230,7 @@
       if(passthroughButtons.size > 3){
         for (let index = 0; index < 4; index++) {
           let passthroughbutton = passthroughButtons.get(slots[index]);
-          passthroughbutton.style.top = "1000px";
+          passthroughbutton.style.visibility = "hidden";
         }
       }
       
@@ -3658,7 +3669,7 @@
             style.id = "tower-keyboard-styles";
             style.textContent = `
                     #tower-controls button {
-                            z-index: 996;
+                            z-index: 1000;
                             position: fixed;
                             top: 0;
                             right: 0;
@@ -3675,7 +3686,7 @@
                             position: fixed;
                             width: 0;
                             height: 0;
-                            z-index: 996;
+                            z-index: 1000;
                             color: #eee;
                     }
                     .tower-key-indicator {
